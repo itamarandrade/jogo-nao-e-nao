@@ -1109,7 +1109,7 @@ function checkMemoryMatch() {
 // Lado do tabuleiro: 2 = 4 peças (fácil), 3 = 9 peças (o original).
 // Está aqui em cima porque é o único número a mexer para mudar a dificuldade —
 // o tabuleiro, o recorte da imagem e a checagem de vitória saem todos daqui.
-const PUZZLE_LADO = 2;
+const PUZZLE_LADO = 3;
 const PUZZLE_TOTAL = PUZZLE_LADO * PUZZLE_LADO;
 
 let dragSourceSlot = null; // Slot de onde a peça está sendo arrastada
@@ -1156,6 +1156,17 @@ function generatePuzzle() {
     // Vai num pseudo-elemento (ver .puzzle-board::before) porque background com opacidade
     // própria não existe — no elemento direto ela ficava forte a ponto de parecer resolvido.
     board.style.setProperty('--puzzle-guia', `url('${puzzleImage}')`);
+
+    // A peça na bandeja nasce do tamanho do slot, e a bandeja ganha uma coluna por peça
+    // do tabuleiro. É o que faz o PUZZLE_LADO ser mesmo o único número a mexer: com 9
+    // peças a 95px a bandeja virava uma torre de 5 fileiras.
+    requestAnimationFrame(() => {
+        const slot = board.querySelector('.puzzle-slot');
+        if (!slot) return;
+        const area = board.closest('.puzzle-area') || board.parentElement;
+        area.style.setProperty('--puzzle-peca', `${Math.round(slot.getBoundingClientRect().width)}px`);
+        area.style.setProperty('--puzzle-colunas', PUZZLE_LADO);
+    });
 
     puzzlePieces.forEach(tile => {
         const piece = createPuzzlePiece(tile, puzzleImage);

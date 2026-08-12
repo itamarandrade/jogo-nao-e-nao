@@ -1487,8 +1487,8 @@ body {
 /* Com 2x2 a peça é o quarto da imagem: cabe maior na bandeja e fica mais fácil de pegar.
    O background-size vem do JS, junto com o recorte, para acompanhar o PUZZLE_LADO. */
 .puzzle-piece {
-    width: min(26vw, 17vh, 100px);
-    height: min(26vw, 17vh, 100px);
+    width: var(--puzzle-peca, min(26vw, 17vh, 100px));
+    height: var(--puzzle-peca, min(26vw, 17vh, 100px));
     border-radius: 6px;
     cursor: grab;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -2878,7 +2878,7 @@ body {
        nunca fechava para duas peças e elas caíam para uma por fileira */
     .puzzle-pieces {
         display: grid;
-        grid-template-columns: repeat(2, auto);
+        grid-template-columns: repeat(var(--puzzle-colunas, 2), auto);
         justify-content: center;
         width: auto;
         flex: none;
@@ -2886,8 +2886,8 @@ body {
     }
 
     .puzzle-piece {
-        width: min(20vh, 15vw, 95px);
-        height: min(20vh, 15vw, 95px);
+        width: var(--puzzle-peca, min(20vh, 15vw, 95px));
+        height: var(--puzzle-peca, min(20vh, 15vw, 95px));
     }
 
     .puzzle-hint {
@@ -3057,15 +3057,15 @@ body {
 
     .puzzle-pieces {
         display: grid;
-        grid-template-columns: repeat(2, auto);
+        grid-template-columns: repeat(var(--puzzle-colunas, 2), auto);
         justify-content: center;
         width: auto;
         flex: none;
     }
 
     .puzzle-piece {
-        width: min(16vh, 12vw, 78px);
-        height: min(16vh, 12vw, 78px);
+        width: var(--puzzle-peca, min(16vh, 12vw, 78px));
+        height: var(--puzzle-peca, min(16vh, 12vw, 78px));
     }
 
     .game-header {
