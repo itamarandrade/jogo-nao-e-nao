@@ -462,7 +462,12 @@ const THEMES = {
         decorations: 'naoenao',
         logo: 'assets/naoenao-logo.png',
         // Verso da carta do jogo da memória: arte da campanha (estrelas, nuvens e lua)
-        cardBack: 'assets/naoenao-verso-carta.png'
+        cardBack: 'assets/naoenao-verso-carta.png',
+        // Imagem do quebra-cabeça: a arte da campanha com a cidade, as estrelas e a
+        // assinatura do governo (recortada quadrada do fundo-tenda.pdf). É separada do
+        // `logo` de propósito — o wordmark sozinho tem muito fundo vazio, e peça sem
+        // desenho não dá pista nenhuma de onde encaixa.
+        puzzle: 'assets/naoenao-puzzle.png'
     }
 };
 
@@ -761,7 +766,7 @@ function applyConfig(config) {
     applyVictoryBackdrop(logoSrc);
 
     // Aplicar imagem do puzzle (será usado quando o puzzle for gerado)
-    window.puzzleImageSrc = config.puzzleImage || theme.logo || 'assets/logo-png.png';
+    window.puzzleImageSrc = config.puzzleImage || theme.puzzle || theme.logo || 'assets/logo-png.png';
 
     // Aplicar jogos habilitados
     const gamesEnabled = config.gamesEnabled || { memory: true, puzzle: true, quiz: true };
@@ -1145,7 +1150,7 @@ function generatePuzzle() {
 
     // Criar peças embaralhadas
     puzzlePieces = shuffleArray(Array.from({ length: PUZZLE_TOTAL }, (_, i) => i));
-    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).puzzle || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
 
     // imagem inteira e bem apagada atrás dos slots, como guia de onde cada peça vai.
     // Vai num pseudo-elemento (ver .puzzle-board::before) porque background com opacidade
@@ -1372,7 +1377,7 @@ function handlePieceTouchEnd(e) {
 
 // ===== HANDLE DROP =====
 function handlePieceDrop(targetSlot, targetSlotIndex) {
-    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).puzzle || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
     const isTargetFilled = targetSlot.classList.contains('filled');
 
     // Se soltar no mesmo slot de origem, cancelar
@@ -1460,7 +1465,7 @@ function handlePieceDrop(targetSlot, targetSlotIndex) {
 function returnPieceToPool() {
     if (dragSourceSlot === null) return;
 
-    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).puzzle || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
     const sourceSlot = document.querySelector(`.puzzle-slot[data-slot="${dragSourceSlot}"]`);
 
     // Remover do slot

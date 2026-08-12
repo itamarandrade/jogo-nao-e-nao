@@ -2874,12 +2874,15 @@ body {
 
     /* 4 peças cabem em 2x2 ao lado do tabuleiro — em coluna única elas ficavam
        espremidas e passavam da altura da tela */
+    /* grade de 2 colunas em vez de flex-wrap: com padding e borda, a largura em pixels
+       nunca fechava para duas peças e elas caíam para uma por fileira */
     .puzzle-pieces {
-        width: min(38vh, 230px);
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+        justify-content: center;
+        width: auto;
         flex: none;
-        flex-direction: row;
-        flex-wrap: wrap;
-        max-height: 80vh;
+        max-height: 85vh;
     }
 
     .puzzle-piece {
@@ -3053,7 +3056,10 @@ body {
     }
 
     .puzzle-pieces {
-        width: min(30vh, 170px);
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+        justify-content: center;
+        width: auto;
         flex: none;
     }
 
