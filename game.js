@@ -851,7 +851,7 @@ let isLocked = false;
 
 // ===== QUEBRA-CABEÇA ENCAIXE - VARIÁVEIS =====
 let puzzlePieces = [];
-let placedPieces = [null, null, null, null, null, null, null, null, null];
+let placedPieces = [];   // dimensionado em startPuzzleGame, conforme PUZZLE_LADO
 let draggedPiece = null;
 let draggedTile = null;
 let dragOffsetX = 0;
@@ -1101,6 +1101,12 @@ function checkMemoryMatch() {
 // =====================================================
 // QUEBRA-CABEÇA ENCAIXE
 // =====================================================
+// Lado do tabuleiro: 2 = 4 peças (fácil), 3 = 9 peças (o original).
+// Está aqui em cima porque é o único número a mexer para mudar a dificuldade —
+// o tabuleiro, o recorte da imagem e a checagem de vitória saem todos daqui.
+const PUZZLE_LADO = 2;
+const PUZZLE_TOTAL = PUZZLE_LADO * PUZZLE_LADO;
+
 let dragSourceSlot = null; // Slot de onde a peça está sendo arrastada
 
 function startPuzzleGame() {
@@ -1108,7 +1114,7 @@ function startPuzzleGame() {
     enterGameMode();
     currentGame = 'puzzle';
     moves = 0;
-    placedPieces = [null, null, null, null, null, null, null, null, null];
+    placedPieces = new Array(PUZZLE_TOTAL).fill(null);
 
     document.getElementById('puzzle-timer').textContent = '00:00';
     document.getElementById('puzzle-moves').textContent = '0';
@@ -1125,8 +1131,12 @@ function generatePuzzle() {
     board.innerHTML = '';
     piecesContainer.innerHTML = '';
 
+    // o tabuleiro acompanha o lado escolhido
+    board.style.gridTemplateColumns = `repeat(${PUZZLE_LADO}, 1fr)`;
+    board.style.gridTemplateRows = `repeat(${PUZZLE_LADO}, 1fr)`;
+
     // Criar slots vazios no tabuleiro
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < PUZZLE_TOTAL; i++) {
         const slot = document.createElement('div');
         slot.className = 'puzzle-slot';
         slot.dataset.slot = i;
@@ -1134,8 +1144,13 @@ function generatePuzzle() {
     }
 
     // Criar peças embaralhadas
-    puzzlePieces = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    puzzlePieces = shuffleArray(Array.from({ length: PUZZLE_TOTAL }, (_, i) => i));
     const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+
+    // imagem inteira e bem apagada atrás dos slots, como guia de onde cada peça vai.
+    // Vai num pseudo-elemento (ver .puzzle-board::before) porque background com opacidade
+    // própria não existe — no elemento direto ela ficava forte a ponto de parecer resolvido.
+    board.style.setProperty('--puzzle-guia', `url('${puzzleImage}')`);
 
     puzzlePieces.forEach(tile => {
         const piece = createPuzzlePiece(tile, puzzleImage);
@@ -1148,10 +1163,12 @@ function createPuzzlePiece(tile, puzzleImage, isPlaced = false) {
     piece.className = 'puzzle-piece' + (isPlaced ? ' placed' : '');
     piece.dataset.tile = tile;
 
-    const row = Math.floor(tile / 3);
-    const col = tile % 3;
+    const row = Math.floor(tile / PUZZLE_LADO);
+    const col = tile % PUZZLE_LADO;
+    const passo = 100 / (PUZZLE_LADO - 1);   // 2 peças por lado => 0% e 100%
     piece.style.backgroundImage = `url('${puzzleImage}')`;
-    piece.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+    piece.style.backgroundSize = `${PUZZLE_LADO * 100}% ${PUZZLE_LADO * 100}%`;
+    piece.style.backgroundPosition = `${col * passo}% ${row * passo}%`;
 
     // Mouse events
     piece.addEventListener('mousedown', handlePieceMouseDown);
@@ -1163,7 +1180,7 @@ function createPuzzlePiece(tile, puzzleImage, isPlaced = false) {
 }
 
 function isPuzzleSolved() {
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < PUZZLE_TOTAL; i++) {
         if (placedPieces[i] !== i) return false;
     }
     return true;
