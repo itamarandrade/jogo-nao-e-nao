@@ -1407,6 +1407,9 @@ body {
 }
 
 .puzzle-board {
+    position: relative;
+    flex: none;              /* o tabuleiro é quadrado: não deixar o flex esticar */
+    aspect-ratio: 1 / 1;
     width: min(70vw, 45vh, 240px);
     height: min(70vw, 45vh, 240px);
     display: grid;
@@ -1419,8 +1422,21 @@ body {
     border: 3px solid var(--cor-amarelo);
 }
 
+/* o slot fica translúcido para deixar passar a imagem-guia que o JS põe no tabuleiro */
+/* guia: a imagem inteira bem apagada, só para o jogador saber onde cada peça entra */
+.puzzle-board::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background-image: var(--puzzle-guia);
+    background-size: 100% 100%;
+    opacity: 0.16;
+    border-radius: 8px;
+    pointer-events: none;
+}
+
 .puzzle-slot {
-    background: rgba(255,255,255,0.05);
+    background: rgba(255,255,255,0.04);
     border: 2px dashed rgba(255,255,255,0.2);
     border-radius: 6px;
     position: relative;
@@ -1446,11 +1462,13 @@ body {
     left: 0;
 }
 
+/* com 4 peças elas cabem lado a lado; a bandeja acompanha em vez de empilhar numa coluna */
 .puzzle-pieces {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
     padding: 10px;
     background: rgba(0,0,0,0.3);
     border-radius: 12px;
@@ -1466,10 +1484,11 @@ body {
     box-shadow: 0 0 15px rgba(255, 184, 0, 0.3);
 }
 
+/* Com 2x2 a peça é o quarto da imagem: cabe maior na bandeja e fica mais fácil de pegar.
+   O background-size vem do JS, junto com o recorte, para acompanhar o PUZZLE_LADO. */
 .puzzle-piece {
-    width: min(18vw, 12vh, 70px);
-    height: min(18vw, 12vh, 70px);
-    background-size: 300% 300%;
+    width: var(--puzzle-peca, min(26vw, 17vh, 100px));
+    height: var(--puzzle-peca, min(26vw, 17vh, 100px));
     border-radius: 6px;
     cursor: grab;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -2840,23 +2859,35 @@ body {
         flex-direction: row;
         gap: 25px;
         align-items: center;
+        /* em linha, o max-width de 320px do retrato sobrava só ~15px para a bandeja e ela
+           era espremida até o mínimo — uma peça por fileira */
+        max-width: none;
+        width: auto;
     }
 
     .puzzle-board {
         width: min(55vh, 45vw, 280px);
         height: min(55vh, 45vw, 280px);
+        flex: none;          /* sem isso o flex estica o tabuleiro e ele deixa de ser quadrado */
+        aspect-ratio: 1 / 1;
     }
 
+    /* 4 peças cabem em 2x2 ao lado do tabuleiro — em coluna única elas ficavam
+       espremidas e passavam da altura da tela */
+    /* grade de 2 colunas em vez de flex-wrap: com padding e borda, a largura em pixels
+       nunca fechava para duas peças e elas caíam para uma por fileira */
     .puzzle-pieces {
-        width: 180px;
-        flex-direction: column;
-        max-height: 70vh;
-        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(var(--puzzle-colunas, 2), auto);
+        justify-content: center;
+        width: auto;
+        flex: none;
+        max-height: 85vh;
     }
 
     .puzzle-piece {
-        width: min(15vh, 12vw, 55px);
-        height: min(15vh, 12vw, 55px);
+        width: var(--puzzle-peca, min(20vh, 15vw, 95px));
+        height: var(--puzzle-peca, min(20vh, 15vw, 95px));
     }
 
     .puzzle-hint {
@@ -3025,12 +3056,16 @@ body {
     }
 
     .puzzle-pieces {
-        width: 140px;
+        display: grid;
+        grid-template-columns: repeat(var(--puzzle-colunas, 2), auto);
+        justify-content: center;
+        width: auto;
+        flex: none;
     }
 
     .puzzle-piece {
-        width: min(12vh, 10vw, 45px);
-        height: min(12vh, 10vw, 45px);
+        width: var(--puzzle-peca, min(16vh, 12vw, 78px));
+        height: var(--puzzle-peca, min(16vh, 12vw, 78px));
     }
 
     .game-header {
@@ -3321,8 +3356,24 @@ body {
 /* Esconde os 3 logos institucionais (Estado Presente / Viva Mais / SESM) e
    mostra apenas o brasão + texto do Governo do ES que veio no PDF, direto
    sobre o fundo (o logo já é branco/transparente, sem caixa). */
-.splash-theme-gov {
+.splash-theme-gov,
+.splash-theme-topo {
     display: none;
+}
+
+body.theme-naoenao .splash-theme-topo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+    animation: fadeInUp 1s ease-out 0.2s both;
+}
+
+body.theme-naoenao .splash-theme-topo img {
+    width: auto;
+    height: auto;
+    max-width: clamp(150px, 26vw, 260px);
+    max-height: clamp(48px, 9vh, 90px);
+    object-fit: contain;
 }
 
 body.theme-naoenao .splash-gov-logo,
@@ -3340,8 +3391,8 @@ body.theme-naoenao .splash-theme-gov {
 body.theme-naoenao .splash-theme-gov img {
     width: auto;
     height: auto;
-    max-width: clamp(230px, 44vw, 380px);
-    max-height: clamp(60px, 13vw, 110px);
+    max-width: clamp(260px, 60vw, 560px);
+    max-height: clamp(60px, 14vh, 150px);
     object-fit: contain;
 }
 

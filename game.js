@@ -460,9 +460,17 @@ const THEMES = {
         secondaryColor: '#5e2d8a',
         bgGradient: "#5e2d8a url('assets/naoenao-fundo.png') center center / cover no-repeat",
         decorations: 'naoenao',
-        logo: 'assets/naoenao-logo.png',
+        // Logo colorido do folder de nov/2026 (sem a folhagem do carnaval), com a frase
+        logo: 'assets/naoenao-logo-cor.png',
+        // Na frente das cartas da memória a frase fica ilegível: só o wordmark
+        cardLogo: 'assets/naoenao-logo-cor-sem-frase.png',
         // Verso da carta do jogo da memória: arte da campanha (estrelas, nuvens e lua)
-        cardBack: 'assets/naoenao-verso-carta.png'
+        cardBack: 'assets/naoenao-verso-carta.png',
+        // Imagem do quebra-cabeça: a arte da campanha com a cidade, as estrelas e a
+        // assinatura do governo (recortada quadrada do fundo-tenda.pdf). É separada do
+        // `logo` de propósito — o wordmark sozinho tem muito fundo vazio, e peça sem
+        // desenho não dá pista nenhuma de onde encaixa.
+        puzzle: 'assets/naoenao-puzzle.png'
     }
 };
 
@@ -655,8 +663,8 @@ const DEFAULT_CONFIG = {
         { question: "A vítima pode denunciar mesmo sem testemunhas?", answer: true, level: "hard", awareness: "A denúncia é um direito." }
     ],
     memoryIcons: [
-        { image: 'assets/cards/nao-e-nao-verde.png', name: 'Não é Não Verde' },
-        { image: 'assets/cards/nao-e-nao-vermelho.png', name: 'Não é Não Vermelho' },
+        { image: 'assets/cards/nao-e-nao-roxo.png', name: 'Não é Não Roxo' },
+        { image: 'assets/cards/nao-e-nao-branco.png', name: 'Não é Não Branco' },
         { image: 'assets/cards/192-samu.png', name: 'SAMU 192' },
         { image: 'assets/cards/maria-da-penha.png', name: 'Maria da Penha' },
         { image: 'assets/cards/respeito.png', name: 'Respeito' },
@@ -668,8 +676,8 @@ const DEFAULT_CONFIG = {
 
 // Lista completa de imagens disponíveis para seleção no Dashboard
 const AVAILABLE_ICONS = [
-    { image: 'assets/cards/nao-e-nao-verde.png', name: 'Não é Não Verde' },
-    { image: 'assets/cards/nao-e-nao-vermelho.png', name: 'Não é Não Vermelho' },
+    { image: 'assets/cards/nao-e-nao-roxo.png', name: 'Não é Não Roxo' },
+    { image: 'assets/cards/nao-e-nao-branco.png', name: 'Não é Não Branco' },
     { image: 'assets/cards/192-samu.png', name: 'SAMU 192' },
     { image: 'assets/cards/maria-da-penha.png', name: 'Maria da Penha' },
     { image: 'assets/cards/respeito.png', name: 'Respeito' },
@@ -761,7 +769,7 @@ function applyConfig(config) {
     applyVictoryBackdrop(logoSrc);
 
     // Aplicar imagem do puzzle (será usado quando o puzzle for gerado)
-    window.puzzleImageSrc = config.puzzleImage || theme.logo || 'assets/logo-png.png';
+    window.puzzleImageSrc = config.puzzleImage || theme.puzzle || theme.logo || 'assets/logo-png.png';
 
     // Aplicar jogos habilitados
     const gamesEnabled = config.gamesEnabled || { memory: true, puzzle: true, quiz: true };
@@ -851,7 +859,7 @@ let isLocked = false;
 
 // ===== QUEBRA-CABEÇA ENCAIXE - VARIÁVEIS =====
 let puzzlePieces = [];
-let placedPieces = [null, null, null, null, null, null, null, null, null];
+let placedPieces = [];   // dimensionado em startPuzzleGame, conforme PUZZLE_LADO
 let draggedPiece = null;
 let draggedTile = null;
 let dragOffsetX = 0;
@@ -1016,7 +1024,8 @@ function generateMemoryCards() {
         cardElement.dataset.id = card.id;
 
         // Mesma regra do splash: logo enviado no dashboard tem prioridade sobre o do tema
-        const cardLogo = gameConfig.logo || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+        const temaAtual = THEMES[gameConfig.theme] || {};
+        const cardLogo = gameConfig.logo || temaAtual.cardLogo || temaAtual.logo || 'assets/logo-png.png';
         cardElement.innerHTML = `
             <div class="card-inner">
                 <div class="card-face card-front"><img src="${cardLogo}" alt="Logo" class="card-front-logo"></div>
@@ -1101,6 +1110,12 @@ function checkMemoryMatch() {
 // =====================================================
 // QUEBRA-CABEÇA ENCAIXE
 // =====================================================
+// Lado do tabuleiro: 2 = 4 peças (fácil), 3 = 9 peças (o original).
+// Está aqui em cima porque é o único número a mexer para mudar a dificuldade —
+// o tabuleiro, o recorte da imagem e a checagem de vitória saem todos daqui.
+const PUZZLE_LADO = 3;
+const PUZZLE_TOTAL = PUZZLE_LADO * PUZZLE_LADO;
+
 let dragSourceSlot = null; // Slot de onde a peça está sendo arrastada
 
 function startPuzzleGame() {
@@ -1108,7 +1123,7 @@ function startPuzzleGame() {
     enterGameMode();
     currentGame = 'puzzle';
     moves = 0;
-    placedPieces = [null, null, null, null, null, null, null, null, null];
+    placedPieces = new Array(PUZZLE_TOTAL).fill(null);
 
     document.getElementById('puzzle-timer').textContent = '00:00';
     document.getElementById('puzzle-moves').textContent = '0';
@@ -1125,8 +1140,12 @@ function generatePuzzle() {
     board.innerHTML = '';
     piecesContainer.innerHTML = '';
 
+    // o tabuleiro acompanha o lado escolhido
+    board.style.gridTemplateColumns = `repeat(${PUZZLE_LADO}, 1fr)`;
+    board.style.gridTemplateRows = `repeat(${PUZZLE_LADO}, 1fr)`;
+
     // Criar slots vazios no tabuleiro
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < PUZZLE_TOTAL; i++) {
         const slot = document.createElement('div');
         slot.className = 'puzzle-slot';
         slot.dataset.slot = i;
@@ -1134,8 +1153,24 @@ function generatePuzzle() {
     }
 
     // Criar peças embaralhadas
-    puzzlePieces = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+    puzzlePieces = shuffleArray(Array.from({ length: PUZZLE_TOTAL }, (_, i) => i));
+    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).puzzle || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+
+    // imagem inteira e bem apagada atrás dos slots, como guia de onde cada peça vai.
+    // Vai num pseudo-elemento (ver .puzzle-board::before) porque background com opacidade
+    // própria não existe — no elemento direto ela ficava forte a ponto de parecer resolvido.
+    board.style.setProperty('--puzzle-guia', `url('${puzzleImage}')`);
+
+    // A peça na bandeja nasce do tamanho do slot, e a bandeja ganha uma coluna por peça
+    // do tabuleiro. É o que faz o PUZZLE_LADO ser mesmo o único número a mexer: com 9
+    // peças a 95px a bandeja virava uma torre de 5 fileiras.
+    requestAnimationFrame(() => {
+        const slot = board.querySelector('.puzzle-slot');
+        if (!slot) return;
+        const area = board.closest('.puzzle-area') || board.parentElement;
+        area.style.setProperty('--puzzle-peca', `${Math.round(slot.getBoundingClientRect().width)}px`);
+        area.style.setProperty('--puzzle-colunas', PUZZLE_LADO);
+    });
 
     puzzlePieces.forEach(tile => {
         const piece = createPuzzlePiece(tile, puzzleImage);
@@ -1148,10 +1183,12 @@ function createPuzzlePiece(tile, puzzleImage, isPlaced = false) {
     piece.className = 'puzzle-piece' + (isPlaced ? ' placed' : '');
     piece.dataset.tile = tile;
 
-    const row = Math.floor(tile / 3);
-    const col = tile % 3;
+    const row = Math.floor(tile / PUZZLE_LADO);
+    const col = tile % PUZZLE_LADO;
+    const passo = 100 / (PUZZLE_LADO - 1);   // 2 peças por lado => 0% e 100%
     piece.style.backgroundImage = `url('${puzzleImage}')`;
-    piece.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+    piece.style.backgroundSize = `${PUZZLE_LADO * 100}% ${PUZZLE_LADO * 100}%`;
+    piece.style.backgroundPosition = `${col * passo}% ${row * passo}%`;
 
     // Mouse events
     piece.addEventListener('mousedown', handlePieceMouseDown);
@@ -1163,7 +1200,7 @@ function createPuzzlePiece(tile, puzzleImage, isPlaced = false) {
 }
 
 function isPuzzleSolved() {
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < PUZZLE_TOTAL; i++) {
         if (placedPieces[i] !== i) return false;
     }
     return true;
@@ -1355,7 +1392,7 @@ function handlePieceTouchEnd(e) {
 
 // ===== HANDLE DROP =====
 function handlePieceDrop(targetSlot, targetSlotIndex) {
-    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).puzzle || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
     const isTargetFilled = targetSlot.classList.contains('filled');
 
     // Se soltar no mesmo slot de origem, cancelar
@@ -1443,7 +1480,7 @@ function handlePieceDrop(targetSlot, targetSlotIndex) {
 function returnPieceToPool() {
     if (dragSourceSlot === null) return;
 
-    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+    const puzzleImage = gameConfig.puzzleImage || (THEMES[gameConfig.theme] || {}).puzzle || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
     const sourceSlot = document.querySelector(`.puzzle-slot[data-slot="${dragSourceSlot}"]`);
 
     // Remover do slot
