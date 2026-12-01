@@ -3356,8 +3356,24 @@ body {
 /* Esconde os 3 logos institucionais (Estado Presente / Viva Mais / SESM) e
    mostra apenas o brasão + texto do Governo do ES que veio no PDF, direto
    sobre o fundo (o logo já é branco/transparente, sem caixa). */
-.splash-theme-gov {
+.splash-theme-gov,
+.splash-theme-topo {
     display: none;
+}
+
+body.theme-naoenao .splash-theme-topo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+    animation: fadeInUp 1s ease-out 0.2s both;
+}
+
+body.theme-naoenao .splash-theme-topo img {
+    width: auto;
+    height: auto;
+    max-width: clamp(150px, 26vw, 260px);
+    max-height: clamp(48px, 9vh, 90px);
+    object-fit: contain;
 }
 
 body.theme-naoenao .splash-gov-logo,
@@ -3375,8 +3391,8 @@ body.theme-naoenao .splash-theme-gov {
 body.theme-naoenao .splash-theme-gov img {
     width: auto;
     height: auto;
-    max-width: clamp(230px, 44vw, 380px);
-    max-height: clamp(60px, 13vw, 110px);
+    max-width: clamp(260px, 60vw, 560px);
+    max-height: clamp(60px, 14vh, 150px);
     object-fit: contain;
 }
 

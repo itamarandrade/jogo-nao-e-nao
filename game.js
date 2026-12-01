@@ -460,7 +460,10 @@ const THEMES = {
         secondaryColor: '#5e2d8a',
         bgGradient: "#5e2d8a url('assets/naoenao-fundo.png') center center / cover no-repeat",
         decorations: 'naoenao',
-        logo: 'assets/naoenao-logo.png',
+        // Logo colorido do folder de nov/2026 (sem a folhagem do carnaval), com a frase
+        logo: 'assets/naoenao-logo-cor.png',
+        // Na frente das cartas da memória a frase fica ilegível: só o wordmark
+        cardLogo: 'assets/naoenao-logo-cor-sem-frase.png',
         // Verso da carta do jogo da memória: arte da campanha (estrelas, nuvens e lua)
         cardBack: 'assets/naoenao-verso-carta.png',
         // Imagem do quebra-cabeça: a arte da campanha com a cidade, as estrelas e a
@@ -660,8 +663,8 @@ const DEFAULT_CONFIG = {
         { question: "A vítima pode denunciar mesmo sem testemunhas?", answer: true, level: "hard", awareness: "A denúncia é um direito." }
     ],
     memoryIcons: [
-        { image: 'assets/cards/nao-e-nao-verde.png', name: 'Não é Não Verde' },
-        { image: 'assets/cards/nao-e-nao-vermelho.png', name: 'Não é Não Vermelho' },
+        { image: 'assets/cards/nao-e-nao-roxo.png', name: 'Não é Não Roxo' },
+        { image: 'assets/cards/nao-e-nao-branco.png', name: 'Não é Não Branco' },
         { image: 'assets/cards/192-samu.png', name: 'SAMU 192' },
         { image: 'assets/cards/maria-da-penha.png', name: 'Maria da Penha' },
         { image: 'assets/cards/respeito.png', name: 'Respeito' },
@@ -673,8 +676,8 @@ const DEFAULT_CONFIG = {
 
 // Lista completa de imagens disponíveis para seleção no Dashboard
 const AVAILABLE_ICONS = [
-    { image: 'assets/cards/nao-e-nao-verde.png', name: 'Não é Não Verde' },
-    { image: 'assets/cards/nao-e-nao-vermelho.png', name: 'Não é Não Vermelho' },
+    { image: 'assets/cards/nao-e-nao-roxo.png', name: 'Não é Não Roxo' },
+    { image: 'assets/cards/nao-e-nao-branco.png', name: 'Não é Não Branco' },
     { image: 'assets/cards/192-samu.png', name: 'SAMU 192' },
     { image: 'assets/cards/maria-da-penha.png', name: 'Maria da Penha' },
     { image: 'assets/cards/respeito.png', name: 'Respeito' },
@@ -1021,7 +1024,8 @@ function generateMemoryCards() {
         cardElement.dataset.id = card.id;
 
         // Mesma regra do splash: logo enviado no dashboard tem prioridade sobre o do tema
-        const cardLogo = gameConfig.logo || (THEMES[gameConfig.theme] || {}).logo || 'assets/logo-png.png';
+        const temaAtual = THEMES[gameConfig.theme] || {};
+        const cardLogo = gameConfig.logo || temaAtual.cardLogo || temaAtual.logo || 'assets/logo-png.png';
         cardElement.innerHTML = `
             <div class="card-inner">
                 <div class="card-face card-front"><img src="${cardLogo}" alt="Logo" class="card-front-logo"></div>
