@@ -3479,3 +3479,138 @@ body.theme-naoenao .splash-theme-gov img {
     opacity: 0.85;
 }
 .btn-storage-open { background: #2980b9; }
+
+/* ===== TEMA "NÃO É NÃO" — ajustes do cliente de 02/12/2026 ===== */
+/* Abertura como no folder: sem o brilho atrás do logo, e o Estado Presente
+   alinhado à esquerda do logo (não centralizado). */
+.splash-marca {
+    display: contents;
+}
+
+body.theme-naoenao .splash-marca {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+body.theme-naoenao .splash-marca .splash-theme-topo {
+    justify-content: flex-start;
+    /* width 0 + min-width: a largura do bloco vem só do logo; o Estado Presente ocupa 45% dela */
+    width: 0;
+    min-width: 45%;
+    margin-bottom: clamp(6px, 1.5vh, 14px);
+}
+
+body.theme-naoenao .splash-marca .splash-theme-topo img {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+}
+
+body.theme-naoenao .splash-glow {
+    display: none;
+}
+
+/* Faixa de logos dentro do jogo: logo do Não é Não + Mulher Viva Mais, Governo
+   do ES, Secretaria das Mulheres e Secretaria de Recuperação do Rio Doce.
+   Aparece em todas as telas, menos na abertura (que já tem as assinaturas) e no painel. */
+.marcas-rodape {
+    display: none;
+}
+
+body.theme-naoenao[data-tela]:not([data-tela="screen-splash"]):not([data-tela="screen-dashboard"]) .marcas-rodape {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 4vw, 48px);
+    height: var(--marcas-altura);
+    padding: 6px 16px;
+    background: #79298a;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    pointer-events: none;
+}
+
+body.theme-naoenao {
+    --marcas-altura: clamp(76px, 14vh, 140px);
+}
+
+/* As telas encolhem para a faixa não cobrir o tabuleiro nem o botão SAIR */
+body.theme-naoenao[data-tela]:not([data-tela="screen-splash"]):not([data-tela="screen-dashboard"]) .screen:not(#screen-splash) {
+    /* no modo de jogo a tela vira position: relative e o body (flex) a centraliza:
+       align-self prende no topo, top/left prendem quando ela é absolute */
+    align-self: flex-start;
+    top: 0;
+    left: 0;
+    height: calc(100% - var(--marcas-altura));
+}
+
+.marcas-rodape img {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+}
+
+.marcas-rodape .marcas-logo {
+    height: 92%;
+}
+
+.marcas-rodape .marcas-assinaturas {
+    height: 88%;
+    max-width: 62vw;
+}
+
+/* Logo da abertura no tema Não é Não: a caixa da imagem tem o tamanho do desenho
+   (senão sobra borda transparente e o Estado Presente não alinha), sem brilho laranja. */
+body.theme-naoenao .splash-logo {
+    width: auto;
+    height: min(45vh, 520px);
+    max-width: 90vw;
+    filter: none;
+    animation: splashLogoPulseLimpo 2s ease-in-out infinite;
+}
+
+@keyframes splashLogoPulseLimpo {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+}
+
+/* Os tamanhos do jogo usam vh (altura da janela inteira) e não enxergam a faixa de
+   logos: no tema Não é Não o tabuleiro da memória desconta a faixa, o placar,
+   o botão SAIR e as margens (~170px). */
+body.theme-naoenao .game-board.grid-4x4 {
+    width: min(calc(100vh - var(--marcas-altura) - 230px), 90vw, 600px);
+    height: min(calc(100vh - var(--marcas-altura) - 230px), 90vw, 600px);
+}
+
+/* Deitado, o placar (em cima) e o SAIR (embaixo) ficam por cima da tela:
+   reserva o espaço deles. Em pé eles fazem parte do fluxo e não precisam. */
+@media (orientation: landscape) {
+    body.theme-naoenao #screen-memory,
+    body.theme-naoenao #screen-puzzle,
+    body.theme-naoenao #screen-quiz {
+        padding-top: 140px;
+        padding-bottom: 70px;
+    }
+}
+
+/* Quebra-cabeça deitado: a dica e o SAIR ficam por cima, embaixo do tabuleiro */
+@media (orientation: landscape) {
+    body.theme-naoenao #screen-puzzle {
+        padding-bottom: 100px;
+    }
+
+    body.theme-naoenao .puzzle-board {
+        width: min(calc(100vh - var(--marcas-altura) - 250px), 45vw, 500px);
+        height: min(calc(100vh - var(--marcas-altura) - 250px), 45vw, 500px);
+    }
+}
+
+/* Botão de som sobe para cima da faixa de logos (senão cobre o brasão) */
+body.theme-naoenao[data-tela]:not([data-tela="screen-splash"]):not([data-tela="screen-dashboard"]) .volume-control {
+    bottom: calc(var(--marcas-altura) + 12px);
+}

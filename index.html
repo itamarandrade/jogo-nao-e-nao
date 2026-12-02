@@ -27,6 +27,12 @@
     <!-- DECORAÇÕES DO TEMA -->
     <div id="theme-decorations" class="theme-decorations"></div>
 
+    <!-- Logos da campanha dentro do jogo (tema Não é Não; escondida na abertura, que já tem as assinaturas) -->
+    <div id="marcas-rodape" class="marcas-rodape" aria-hidden="true">
+        <img src="assets/naoenao-logo-cor-sem-frase.png" alt="" class="marcas-logo">
+        <img src="assets/naoenao-assinaturas.png" alt="" class="marcas-assinaturas">
+    </div>
+
     <!-- SPLASH SCREEN -->
     <div id="screen-splash" class="screen active">
         <div class="splash-content">
@@ -37,15 +43,19 @@
                 </div>
             </div>
 
-            <!-- Estado Presente em branco (apenas no tema Não é Não), acima do logo como no folder -->
-            <div class="splash-theme-topo">
-                <img src="assets/naoenao-estado-presente.png" alt="Estado Presente — Em defesa da vida">
-            </div>
+            <!-- Estado Presente + logo num bloco só: no tema Não é Não o Estado Presente
+                 fica alinhado à esquerda do logo, como no folder (nos outros temas o bloco é transparente) -->
+            <div class="splash-marca">
+                <!-- Estado Presente em branco (apenas no tema Não é Não), acima do logo como no folder -->
+                <div class="splash-theme-topo">
+                    <img src="assets/naoenao-estado-presente.png" alt="Estado Presente — Em defesa da vida">
+                </div>
 
-            <!-- Logo Principal Não é Não -->
-            <div class="splash-logo-container">
-                <img src="assets/logo-png.png" alt="Não é Não" class="splash-logo">
-                <div class="splash-glow"></div>
+                <!-- Logo Principal Não é Não -->
+                <div class="splash-logo-container">
+                    <img src="assets/logo-png.png" alt="Não é Não" class="splash-logo">
+                    <div class="splash-glow"></div>
+                </div>
             </div>
 
             <!-- Assinaturas (exibidas apenas no tema Não é Não), como no folder:

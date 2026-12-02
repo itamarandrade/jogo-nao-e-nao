@@ -458,16 +458,18 @@ const THEMES = {
         icon: 'fa-hand',
         primaryColor: '#f4c81e',
         secondaryColor: '#5e2d8a',
-        bgGradient: "#5e2d8a url('assets/naoenao-fundo.png') center center / cover no-repeat",
+        // Roxo liso da identidade aprovada do carnaval (naoenao-modelo.pdf e folder de nov/2026).
+        // O fundo de estrelas, nuvens e cidade (naoenao-fundo.png) é do MovCidade — pedido do cliente, 02/12/2026.
+        bgGradient: '#79298a',
         decorations: 'naoenao',
         // Logo colorido do folder de nov/2026 (sem a folhagem do carnaval), com a frase
         logo: 'assets/naoenao-logo-cor.png',
         // Na frente das cartas da memória a frase fica ilegível: só o wordmark
         cardLogo: 'assets/naoenao-logo-cor-sem-frase.png',
-        // Verso da carta do jogo da memória: arte da campanha (estrelas, nuvens e lua)
+        // Verso da carta do jogo da memória: roxo liso com moldura (o logo vem por cima, do cardLogo)
         cardBack: 'assets/naoenao-verso-carta.png',
-        // Imagem do quebra-cabeça: a arte da campanha com a cidade, as estrelas e a
-        // assinatura do governo (recortada quadrada do fundo-tenda.pdf). É separada do
+        // Imagem do quebra-cabeça: o folder em formato quadrado (Estado Presente, logo e
+        // assinaturas sobre o roxo liso). É separada do
         // `logo` de propósito — o wordmark sozinho tem muito fundo vazio, e peça sem
         // desenho não dá pista nenhuma de onde encaixa.
         puzzle: 'assets/naoenao-puzzle.png'
@@ -878,6 +880,8 @@ function showScreen(screenId) {
     });
     setTimeout(() => {
         document.getElementById(screenId).classList.add('active');
+        // Diz ao CSS qual tela está aberta (a faixa de logos some na abertura e no painel)
+        document.body.dataset.tela = screenId;
 
         // Inicializar dashboard quando abrir
         if (screenId === 'screen-dashboard') {
