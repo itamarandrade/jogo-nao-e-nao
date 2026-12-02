@@ -3487,24 +3487,45 @@ body.theme-naoenao .splash-theme-gov img {
     display: contents;
 }
 
-body.theme-naoenao .splash-marca {
+/* Proporções medidas no folder (FOLDER.pdf, 150 dpi): logo com a frase = L de largura,
+   no centro; Estado Presente = 0,56 L, começando na linha esquerda das assinaturas;
+   assinaturas = 1,47 L. O logo é dimensionado pela altura (H), e L = 0,653 H. */
+.splash-bloco {
+    display: contents;
+}
+
+body.theme-naoenao {
+    --splash-h: min(45vh, 520px);
+}
+
+body.theme-naoenao .splash-bloco {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
 }
 
-body.theme-naoenao .splash-marca .splash-theme-topo {
+body.theme-naoenao .splash-marca {
+    display: contents;
+}
+
+body.theme-naoenao .splash-bloco .splash-theme-topo {
+    align-self: flex-start;
     justify-content: flex-start;
-    /* width 0 + min-width: a largura do bloco vem só do logo; o Estado Presente ocupa 45% dela */
-    width: 0;
-    min-width: 45%;
-    margin-bottom: clamp(6px, 1.5vh, 14px);
+    width: calc(var(--splash-h) * 0.653 * 0.56);
+    margin-bottom: calc(var(--splash-h) * 0.02);
 }
 
-body.theme-naoenao .splash-marca .splash-theme-topo img {
+body.theme-naoenao .splash-bloco .splash-theme-topo img {
     width: 100%;
     max-width: none;
     max-height: none;
+}
+
+body.theme-naoenao .splash-bloco .splash-theme-gov img {
+    width: calc(var(--splash-h) * 0.653 * 1.47);
+    max-width: 92vw;
+    max-height: none;
+    height: auto;
 }
 
 body.theme-naoenao .splash-glow {
@@ -3568,7 +3589,7 @@ body.theme-naoenao[data-tela]:not([data-tela="screen-splash"]):not([data-tela="s
    (senão sobra borda transparente e o Estado Presente não alinha), sem brilho laranja. */
 body.theme-naoenao .splash-logo {
     width: auto;
-    height: min(45vh, 520px);
+    height: var(--splash-h);
     max-width: 90vw;
     filter: none;
     animation: splashLogoPulseLimpo 2s ease-in-out infinite;
@@ -3613,4 +3634,26 @@ body.theme-naoenao .game-board.grid-4x4 {
 /* Botão de som sobe para cima da faixa de logos (senão cobre o brasão) */
 body.theme-naoenao[data-tela]:not([data-tela="screen-splash"]):not([data-tela="screen-dashboard"]) .volume-control {
     bottom: calc(var(--marcas-altura) + 12px);
+}
+
+/* Cadastro, nome, início e vitória: com a faixa de logos o espaço encolhe.
+   O logo do cadastro desconta a faixa e, se ainda faltar altura (tela baixa), a tela
+   rola em vez de esconder o botão JOGAR e o aceite dos dados atrás da faixa. */
+body.theme-naoenao #screen-register,
+body.theme-naoenao #screen-name,
+body.theme-naoenao #screen-start,
+body.theme-naoenao #screen-victory {
+    justify-content: safe center;
+    overflow-y: auto;
+}
+
+body.theme-naoenao .register-screen-content {
+    height: auto;
+    min-height: 100%;
+    justify-content: safe center;
+}
+
+body.theme-naoenao .register-screen-content .logo-container .logo-image {
+    max-height: max(56px, calc(100vh - var(--marcas-altura) - 560px)) !important;
+    width: auto;
 }
