@@ -1164,13 +1164,27 @@ function generatePuzzle() {
     // A peça na bandeja nasce do tamanho do slot, e a bandeja ganha uma coluna por peça
     // do tabuleiro. É o que faz o PUZZLE_LADO ser mesmo o único número a mexer: com 9
     // peças a 95px a bandeja virava uma torre de 5 fileiras.
-    requestAnimationFrame(() => {
+    //
+    // 02/12/2026: a medida era feita uma vez só, no próximo quadro. Se a tela do
+    // quebra-cabeça ainda não tinha tamanho (transição de tela), o slot media 0 e as
+    // peças nasciam com 0px — viravam pontinhos na bandeja. Agora: medida zero nunca é
+    // gravada (fica o tamanho padrão do CSS) e o ResizeObserver mede de novo quando o
+    // tabuleiro ganha tamanho de verdade, e também se a tela girar ou mudar de tamanho.
+    const area = board.closest('.puzzle-area') || board.parentElement;
+    area.style.setProperty('--puzzle-colunas', PUZZLE_LADO);
+    area.style.removeProperty('--puzzle-peca');
+    const medirPeca = () => {
         const slot = board.querySelector('.puzzle-slot');
         if (!slot) return;
-        const area = board.closest('.puzzle-area') || board.parentElement;
-        area.style.setProperty('--puzzle-peca', `${Math.round(slot.getBoundingClientRect().width)}px`);
-        area.style.setProperty('--puzzle-colunas', PUZZLE_LADO);
-    });
+        const lado = Math.round(slot.getBoundingClientRect().width);
+        if (lado >= 20) area.style.setProperty('--puzzle-peca', `${lado}px`);
+    };
+    if (window.puzzleResizeObserver) window.puzzleResizeObserver.disconnect();
+    if ('ResizeObserver' in window) {
+        window.puzzleResizeObserver = new ResizeObserver(medirPeca);
+        window.puzzleResizeObserver.observe(board);
+    }
+    requestAnimationFrame(medirPeca);
 
     puzzlePieces.forEach(tile => {
         const piece = createPuzzlePiece(tile, puzzleImage);
